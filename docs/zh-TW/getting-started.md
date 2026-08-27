@@ -8,7 +8,7 @@ description: 安裝 Ozakboy.Mail 1.1.0,加一個設定區段,寄出第一封信(
 ## 安裝
 
 ```bash
-dotnet add package Ozakboy.Mail --version 1.1.0
+dotnet add package Ozakboy.Mail --version 1.2.0
 ```
 
 支援的目標框架:`netstandard2.0`、`netstandard2.1`、`net8.0`、`net9.0`、`net10.0`。
@@ -29,7 +29,7 @@ dotnet add package Ozakboy.Mail --version 1.1.0
 }
 ```
 
-`UserName` 同時作為寄件者位址,`Name` 則是收件人看到的顯示名稱。完整欄位說明見[設定說明](./configuration.md)。
+`UserName` 同時作為寄件者位址;1.2.0 起可用選填的 `SenderAddress` 另行指定寄件者位址,`Name` 則是收件人看到的顯示名稱。完整欄位說明見[設定說明](./configuration.md)。
 
 > **Gmail**:請用[應用程式密碼](https://myaccount.google.com/apppasswords),不是帳號密碼。1.1.0 起 587(STARTTLS)與 465(隱含 SSL)都可以用。
 

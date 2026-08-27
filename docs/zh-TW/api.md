@@ -1,6 +1,6 @@
 ---
 title: API 文件
-description: Ozakboy.Mail 1.1.0 完整公開 API——IMail、IMailAsync、Mail、MailInfo、AttachmentsInfo、VSmtpMailConfig。
+description: Ozakboy.Mail 1.2.0 完整公開 API——IMail、IMailAsync、Mail、MailInfo、AttachmentsInfo、VSmtpMailConfig。
 ---
 
 # API 文件
@@ -126,7 +126,7 @@ IMailAsync mail = new Mail(new VSmtpMailConfig { Host = "…", Port = 587, … }
 `IMail` 與 `IMailAsync` 的實作。兩者跑的是同一套流程:
 
 1. 取出 SMTP 設定;缺漏就擲 `InvalidOperationException`。
-2. 組裝訊息——寄件者、收件人、副本、內文、附件。
+2. 組裝訊息——寄件者、收件人、副本、內文、附件。寄件者位址取 `SenderAddress`,留空時退回 `UserName`。
 3. 以 `SecureSocketOptions.Auto` 連線,`UserName` 非空時認證,寄出,中斷連線。
 4. 成功後釋放附件串流。
 
@@ -265,6 +265,7 @@ await mail.SendMailAsync(others,    null, attachments, "第二封", body);   // 
 | `MailSubject` 為 `null` | 空主旨 |
 | `MailBody` 為 `null` | 空內文 |
 | `VSmtpMailConfig.UserName` 為空 | 跳過認證 |
+| `VSmtpMailConfig.SenderAddress` 為空 | 寄件者退回 `UserName` |
 
 ---
 

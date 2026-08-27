@@ -10,6 +10,21 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.2.0] - 2026-08-28
+
+> The sender address and the login account can now be separate. **No breaking changes**: with `SenderAddress` left empty, behaviour is identical to 1.1.0.
+
+### Added
+
+- **`VSmtpMailConfig.SenderAddress` (optional, defaults to an empty string)** — when set, it becomes the sender address and `UserName` is used for SMTP authentication only, which covers providers whose SMTP credentials are not a mailbox address (AWS SES, for example). When empty, `UserName` still supplies the sender address, exactly as in 1.1.0.
+- **Unauthenticated relays can carry a valid sender** — leave `UserName` empty to skip authentication (as in 1.1.0) and set `SenderAddress` to the address to send from, and the message goes out with a correct `From`. On 1.1.0 that combination produced a message with no sender address.
+
+### Technical
+
+- xUnit tests for the sender selection logic, covering all three cases: `SenderAddress` set, `SenderAddress` empty falling back to `UserName`, and `UserName` empty combined with `SenderAddress`.
+
+---
+
 ## [1.1.0] - 2026-08-28
 
 > The transport moves from `System.Net.Mail.SmtpClient` to **MailKit**, and an asynchronous API arrives. **No breaking changes**: `IMail` and every existing public member keep their exact signatures, namespaces and exception messages.

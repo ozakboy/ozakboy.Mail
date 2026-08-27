@@ -34,7 +34,7 @@ namespace Ozakboy.Mail.Core
         /// 依呼叫端資料組出可直接送出的 <see cref="MimeMessage"/>。
         /// Builds a ready-to-send <see cref="MimeMessage"/> from the caller supplied data.
         /// </summary>
-        /// <param name="smtpConfig">SMTP 設定,寄件者由 UserName / Name 決定。SMTP settings; the sender is taken from UserName / Name.</param>
+        /// <param name="smtpConfig">SMTP 設定。寄件者位址取 SenderAddress,留空時退回 UserName;顯示名稱取 Name。SMTP settings. The sender address comes from SenderAddress, falling back to UserName when it is empty; the display name comes from Name.</param>
         /// <param name="receiveInfos">收件人清單,null 視同空清單。Recipient list; null is treated as an empty list.</param>
         /// <param name="ccInfos">副本收件人清單,null 視同空清單。CC list; null is treated as an empty list.</param>
         /// <param name="attachmentsInfos">附件清單,FileStream 為 null 的項目會被略過。Attachment list; entries whose FileStream is null are skipped.</param>
@@ -53,8 +53,12 @@ namespace Ozakboy.Mail.Core
         {
             var message = new MimeMessage();
 
-            // 寄件者
-            message.From.Add(new MailboxAddress(smtpConfig.Name, smtpConfig.UserName));
+            // 寄件者:SenderAddress 非空時優先,否則沿用 UserName(1.1.0 行為)
+            // Sender: SenderAddress wins when set; otherwise falls back to UserName (1.1.0 behaviour).
+            var senderAddress = string.IsNullOrEmpty(smtpConfig.SenderAddress)
+                ? smtpConfig.UserName
+                : smtpConfig.SenderAddress;
+            message.From.Add(new MailboxAddress(smtpConfig.Name, senderAddress));
 
             // 主旨
             message.Subject = mailSubject ?? string.Empty;

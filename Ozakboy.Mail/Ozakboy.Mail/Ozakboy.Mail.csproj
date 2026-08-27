@@ -19,10 +19,10 @@
     <PackageTags>email;mail;smtp;send-mail;email-sender;async;mailkit;attachment;html-email;starttls;ssl;gmail;outlook;dotnet;csharp;netstandard</PackageTags>
 
     <!-- 版本資訊 -->
-    <Version>1.1.0</Version>
-    <PackageVersion>1.1.0</PackageVersion>
-    <AssemblyVersion>1.1.0.0</AssemblyVersion>
-    <FileVersion>1.1.0.0</FileVersion>
+    <Version>1.2.0</Version>
+    <PackageVersion>1.2.0</PackageVersion>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
 
     <!-- 專案連結 -->
     <PackageProjectUrl>https://github.com/ozakboy/ozakboy.Mail</PackageProjectUrl>
@@ -53,26 +53,16 @@
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 
     <PackageReleaseNotes>
-v1.1.0 — MailKit under the hood, plus a first-class async API. No breaking changes: IMail and every existing public member keep their signatures.
+v1.2.0 — the sender address and the login account can now be separate. No breaking changes: leaving SenderAddress empty behaves exactly like 1.1.0.
 
 ADDED:
-- IMailAsync.SendMailAsync(...) with CancellationToken support. Mail now implements both IMail and IMailAsync.
-- New constructor Mail(VSmtpMailConfig) for configuration coming from environment variables or the Options pattern; throws ArgumentNullException on null.
-- Multi-targeting: netstandard2.0, netstandard2.1, net8.0, net9.0, net10.0 (was net6.0 only).
-
-IMPROVED:
-- Transport moved from System.Net.Mail.SmtpClient to MailKit 4.17.0. Port 465 (implicit SSL) now works — the old client only supported STARTTLS and always failed on 465. Connection security is negotiated automatically for 465 / 587 / 25.
-- Missing SMTP settings now raise InvalidOperationException instead of a NullReferenceException when the configuration binds to nothing.
-- Attachments with an empty or unparsable content type fall back to application/octet-stream instead of failing the send.
+- VSmtpMailConfig.SenderAddress (optional, defaults to an empty string). When set, it becomes the sender address and UserName is used for SMTP authentication only — for providers whose SMTP credentials are not a mailbox address, such as AWS SES. When empty, UserName is still used as the sender address, exactly as in 1.1.0.
+- Unauthenticated relays can now carry a valid sender. Leave UserName empty to skip authentication (as in 1.1.0) and set SenderAddress to the address to send from; on 1.1.0 that combination produced a message with no sender address.
 
 TECHNICAL:
-- Deterministic builds, SourceLink, embedded untracked sources and a .snupkg symbol package.
-- .NET analyzers at the latest analysis level with code style enforced in build; the library builds warning-free across all five target frameworks.
-- Microsoft.Extensions.Configuration.Abstractions / .Binder upgraded to 8.0.x.
-- xUnit test project covering the public contract: settings validation, message assembly, recipient/CC mapping, HTML vs plain body, attachment skipping and content types.
+- xUnit tests covering the sender selection logic: SenderAddress set, SenderAddress empty falling back to UserName, and UserName empty combined with SenderAddress.
 
 Full changelog: https://github.com/ozakboy/ozakboy.Mail/blob/main/docs/en/changelog.md
-Migration guide (1.0.x → 1.1.0): https://github.com/ozakboy/ozakboy.Mail/blob/main/docs/en/migration.md
     </PackageReleaseNotes>
   </PropertyGroup>
 

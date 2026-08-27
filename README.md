@@ -104,6 +104,8 @@ dotnet add package Ozakboy.Mail
 
 > Gmail requires an [app password](https://myaccount.google.com/apppasswords), not your account password. Port 587 (STARTTLS) and 465 (implicit SSL) both work.
 
+> Need the sender address to differ from the login account (AWS SES, unauthenticated relays)? Add the optional `"SenderAddress"` field — new in 1.2.0. See [Configuration](docs/en/configuration.md).
+
 **2. Register it (ASP.NET Core):**
 
 ```csharp

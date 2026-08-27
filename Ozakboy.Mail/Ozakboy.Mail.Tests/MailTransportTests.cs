@@ -53,6 +53,44 @@ namespace Ozakboy.Mail.Tests
         }
 
         [Fact]
+        public void BuildMessage_SenderAddress非空_寄件者取自SenderAddress()
+        {
+            var config = MailContractTests.CreateSmtpConfig();
+            config.SenderAddress = "no-reply@example.com";
+
+            var message = MailTransport.BuildMessage(config, null, null, null, "主旨", "內文", true);
+
+            var from = Assert.IsType<MailboxAddress>(Assert.Single(message.From));
+            Assert.Equal("no-reply@example.com", from.Address);
+            Assert.Equal("測試寄件者", from.Name);
+        }
+
+        [Fact]
+        public void BuildMessage_SenderAddress留空_寄件者退回UserName()
+        {
+            var config = MailContractTests.CreateSmtpConfig();
+
+            var message = MailTransport.BuildMessage(config, null, null, null, "主旨", "內文", true);
+
+            var from = Assert.IsType<MailboxAddress>(Assert.Single(message.From));
+            Assert.Equal("sender@example.com", from.Address);
+        }
+
+        [Fact]
+        public void BuildMessage_UserName留空且SenderAddress非空_可組出合法寄件者()
+        {
+            var config = MailContractTests.CreateSmtpConfig();
+            config.UserName = string.Empty;
+            config.Password = string.Empty;
+            config.SenderAddress = "no-reply@example.com";
+
+            var message = MailTransport.BuildMessage(config, null, null, null, "主旨", "內文", true);
+
+            var from = Assert.IsType<MailboxAddress>(Assert.Single(message.From));
+            Assert.Equal("no-reply@example.com", from.Address);
+        }
+
+        [Fact]
         public void BuildMessage_收件人與副本_數量與位址皆正確()
         {
             var message = Build(

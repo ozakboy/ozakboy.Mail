@@ -8,7 +8,7 @@ description: Install Ozakboy.Mail 1.1.0, add one configuration section and send 
 ## Install
 
 ```bash
-dotnet add package Ozakboy.Mail --version 1.1.0
+dotnet add package Ozakboy.Mail --version 1.2.0
 ```
 
 Supported target frameworks: `netstandard2.0`, `netstandard2.1`, `net8.0`, `net9.0`, `net10.0`.
@@ -29,7 +29,7 @@ Add an `SmtpMailConfig` section to `appsettings.json`. It must sit at the **root
 }
 ```
 
-`UserName` doubles as the sender address, and `Name` is the display name recipients see. Full field reference: [Configuration](./configuration.md).
+`UserName` doubles as the sender address unless the optional `SenderAddress` (1.2.0+) overrides it, and `Name` is the display name recipients see. Full field reference: [Configuration](./configuration.md).
 
 > **Gmail**: use an [app password](https://myaccount.google.com/apppasswords), not your account password. Port 587 (STARTTLS) and 465 (implicit SSL) both work since 1.1.0.
 

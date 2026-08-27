@@ -10,6 +10,21 @@ description: Ozakboy.Mail 的所有重要變更。
 
 ---
 
+## [1.2.0] - 2026-08-28
+
+> 寄件者位址與認證帳號從此可以分離。**無破壞性變更**:`SenderAddress` 留空時行為與 1.1.0 完全相同。
+
+### 新增功能
+
+- **`VSmtpMailConfig.SenderAddress`(選填,預設空字串)**——非空時作為寄件者位址,`UserName` 僅用於 SMTP 認證;適用 SMTP 憑證不是信箱位址的服務(如 AWS SES)。留空時沿用 `UserName` 作為寄件者,與 1.1.0 行為一致。
+- **免驗證中繼可帶合法寄件者**——`UserName` 留空(跳過認證,同 1.1.0)搭配 `SenderAddress` 填寄件位址,即可寄出帶正確 `From` 的信;1.1.0 這個組合會寄出沒有寄件者位址的訊息。
+
+### 技術改進
+
+- 新增寄件者選擇邏輯的 xUnit 測試:SenderAddress 非空、留空退回 UserName、UserName 留空搭配 SenderAddress 三種情境。
+
+---
+
 ## [1.1.0] - 2026-08-28
 
 > 底層由 `System.Net.Mail.SmtpClient` 換成 **MailKit**,並補上非同步 API。**無破壞性變更**:`IMail` 與所有既有公開成員的簽章、命名空間、例外訊息完全維持原樣。

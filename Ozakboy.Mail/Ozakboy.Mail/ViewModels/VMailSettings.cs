@@ -32,8 +32,8 @@ namespace Ozakboy.Mail.ViewModels
         public int Port { get; set; }
 
         /// <summary>
-        /// 帳號。同時作為寄件者位址;留空則不進行 SMTP 認證。
-        /// Account name, also used as the sender address. Leave empty to skip SMTP authentication.
+        /// 帳號。<see cref="SenderAddress"/> 留空時同時作為寄件者位址;留空則不進行 SMTP 認證。
+        /// Account name. Also used as the sender address when <see cref="SenderAddress"/> is empty. Leave empty to skip SMTP authentication.
         /// </summary>
         public string UserName { get; set; } = string.Empty;
 
@@ -42,6 +42,12 @@ namespace Ozakboy.Mail.ViewModels
         /// Account password.
         /// </summary>
         public string Password { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 寄件者位址(選填)。留空時沿用 <see cref="UserName"/> 作為寄件者位址(與 1.1.0 行為相同);非空時以此作為寄件者位址,<see cref="UserName"/> 僅用於 SMTP 認證,適用寄件者與認證帳號分離的服務(如 AWS SES)或免驗證中繼。
+        /// Sender address (optional). When empty, <see cref="UserName"/> is used as the sender address (same behaviour as 1.1.0); when set, this value becomes the sender address and <see cref="UserName"/> is used for SMTP authentication only — for providers whose credentials differ from the mailbox (e.g. AWS SES) and for unauthenticated relays.
+        /// </summary>
+        public string SenderAddress { get; set; } = string.Empty;
 
         /// <summary>
         /// 寄件者名稱。

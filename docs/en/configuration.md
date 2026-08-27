@@ -20,7 +20,8 @@ All configuration lives in a single object, `VSmtpMailConfig`. It reaches `Mail`
 |---|---|---|---|
 | `Host` | `string` | `""` | SMTP server host name, for example `smtp.gmail.com`. |
 | `Port` | `int` | `0` | SMTP port. `587` (STARTTLS), `465` (implicit SSL) and `25` (plain / internal relay) are all handled — the connection mode is negotiated automatically. |
-| `UserName` | `string` | `""` | Account name. **Also used as the sender address.** When empty, SMTP authentication is skipped entirely. |
+| `UserName` | `string` | `""` | Account name. **Also used as the sender address** when `SenderAddress` is empty. When empty, SMTP authentication is skipped entirely. |
+| `SenderAddress` | `string` | `""` | Sender address (since 1.2.0). When empty, `UserName` is used instead; when set, it becomes the sender address and `UserName` is used for authentication only. |
 | `Password` | `string` | `""` | Account password, or an app password where the provider requires one. |
 | `Name` | `string` | `""` | Sender display name shown to recipients. |
 
@@ -56,6 +57,7 @@ var smtp = new VSmtpMailConfig
     Port = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? "587"),
     UserName = Environment.GetEnvironmentVariable("SMTP_USER"),
     Password = Environment.GetEnvironmentVariable("SMTP_PASSWORD"),
+    SenderAddress = Environment.GetEnvironmentVariable("SMTP_SENDER_ADDRESS"), // optional since 1.2.0; empty falls back to UserName
     Name = Environment.GetEnvironmentVariable("SMTP_SENDER_NAME"),
 };
 
@@ -126,6 +128,23 @@ Business tenants normally use `smtp.office365.com`. Microsoft has been switching
 }
 ```
 
+### Sender address separate from the login account (AWS SES-style services)
+
+Some providers issue SMTP credentials that are not a mailbox address at all. AWS SES is the classic case: the user name is an access key ID that looks like `AKIA…`, while the sender has to be an address on a domain you verified in SES. 1.1.0 could not express that combination — `UserName` served as both the login and the sender address. Since 1.2.0, `SenderAddress` covers it.
+
+```json
+{
+  "SmtpMailConfig": {
+    "Host": "email-smtp.us-east-1.amazonaws.com",
+    "Port": 587,
+    "UserName": "AKIAXXXXXXXXXXXXXXXX",
+    "Password": "your-smtp-secret-key",
+    "SenderAddress": "no-reply@example.com",
+    "Name": "Example Notifications"
+  }
+}
+```
+
 ### Internal relay without authentication
 
 ```json
@@ -135,12 +154,13 @@ Business tenants normally use `smtp.office365.com`. Microsoft has been switching
     "Port": 25,
     "UserName": "",
     "Password": "",
+    "SenderAddress": "no-reply@example.com",
     "Name": "System Notifications"
   }
 }
 ```
 
-Leaving `UserName` empty skips the authentication step. Note that `UserName` also supplies the sender address, so an empty value means the message has no `From` address and most servers will reject it — set a sender address even when the relay needs no credentials, or use a relay that rewrites the envelope sender.
+Leaving `UserName` empty skips the authentication step. On 1.1.0 that was a problem, because `UserName` also supplied the sender address: an empty value meant the message had no `From` address and most servers rejected it. Since 1.2.0, an empty `UserName` (skipping authentication) combined with `SenderAddress` sends a message with a valid `From`.
 
 ---
 

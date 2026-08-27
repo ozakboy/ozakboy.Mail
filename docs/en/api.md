@@ -1,6 +1,6 @@
 ---
 title: API Reference
-description: Complete public API of Ozakboy.Mail 1.1.0 — IMail, IMailAsync, Mail, MailInfo, AttachmentsInfo, VSmtpMailConfig.
+description: Complete public API of Ozakboy.Mail 1.2.0 — IMail, IMailAsync, Mail, MailInfo, AttachmentsInfo, VSmtpMailConfig.
 ---
 
 # API Reference
@@ -126,7 +126,7 @@ Added in 1.1.0. Takes the settings object directly, with no `IConfiguration` inv
 The implementations of `IMail` and `IMailAsync`. Both run the same sequence:
 
 1. Resolve the SMTP settings; throw `InvalidOperationException` if they are missing.
-2. Assemble the message — sender, recipients, CC, body, attachments.
+2. Assemble the message — sender, recipients, CC, body, attachments. The sender address comes from `SenderAddress`, falling back to `UserName` when it is empty.
 3. Connect with `SecureSocketOptions.Auto`, authenticate when `UserName` is non-empty, send, disconnect.
 4. On success, dispose the attachment streams.
 
@@ -265,6 +265,7 @@ Wrapped inner exception types include `SmtpCommandException`, `SmtpProtocolExcep
 | `MailSubject` is `null` | Empty subject |
 | `MailBody` is `null` | Empty body |
 | `VSmtpMailConfig.UserName` is empty | Authentication is skipped |
+| `VSmtpMailConfig.SenderAddress` is empty | The sender falls back to `UserName` |
 
 ---
 

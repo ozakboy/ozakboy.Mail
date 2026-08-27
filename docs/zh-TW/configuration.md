@@ -20,7 +20,8 @@ description: SmtpMailConfig 每個欄位、如何從環境變數注入設定,以
 |---|---|---|---|
 | `Host` | `string` | `""` | SMTP 主機名稱,例如 `smtp.gmail.com`。 |
 | `Port` | `int` | `0` | SMTP 埠。`587`(STARTTLS)、`465`(隱含 SSL)、`25`(明文 / 內部轉發)都支援,連線模式會自動判斷。 |
-| `UserName` | `string` | `""` | 帳號。**同時作為寄件者位址。** 留空時完全跳過 SMTP 認證。 |
+| `UserName` | `string` | `""` | 帳號。`SenderAddress` 留空時**同時作為寄件者位址**。留空時完全跳過 SMTP 認證。 |
+| `SenderAddress` | `string` | `""` | 寄件者位址(1.2.0 起)。留空沿用 `UserName`;非空時以此為寄件者,`UserName` 僅用於認證。 |
 | `Password` | `string` | `""` | 密碼;信箱商要求時請填應用程式密碼。 |
 | `Name` | `string` | `""` | 寄件者顯示名稱,收件人看到的就是這個。 |
 
@@ -56,6 +57,7 @@ var smtp = new VSmtpMailConfig
     Port = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT") ?? "587"),
     UserName = Environment.GetEnvironmentVariable("SMTP_USER"),
     Password = Environment.GetEnvironmentVariable("SMTP_PASSWORD"),
+    SenderAddress = Environment.GetEnvironmentVariable("SMTP_SENDER_ADDRESS"), // 1.2.0 起選填;留空退回 UserName
     Name = Environment.GetEnvironmentVariable("SMTP_SENDER_NAME"),
 };
 
@@ -126,6 +128,23 @@ builder.Services.AddScoped<IMailAsync>(sp =>
 }
 ```
 
+### 寄件者位址與認證帳號分離(AWS SES 型服務)
+
+有些服務發下來的 SMTP 憑證根本不是信箱位址——AWS SES 就是典型:帳號長得像 `AKIA…` 的存取金鑰 ID,而寄件者必須是你在 SES 驗證過的網域位址。1.1.0 沒辦法表達這種組合(`UserName` 一個欄位同時被當成認證帳號與寄件者位址),1.2.0 起填 `SenderAddress` 就解決了。
+
+```json
+{
+  "SmtpMailConfig": {
+    "Host": "email-smtp.us-east-1.amazonaws.com",
+    "Port": 587,
+    "UserName": "AKIAXXXXXXXXXXXXXXXX",
+    "Password": "your-smtp-secret-key",
+    "SenderAddress": "no-reply@example.com",
+    "Name": "系統通知"
+  }
+}
+```
+
 ### 免認證的內部轉發主機
 
 ```json
@@ -135,12 +154,13 @@ builder.Services.AddScoped<IMailAsync>(sp =>
     "Port": 25,
     "UserName": "",
     "Password": "",
+    "SenderAddress": "no-reply@example.com",
     "Name": "系統通知"
   }
 }
 ```
 
-`UserName` 留空會跳過認證步驟。但要注意 `UserName` 同時是寄件者位址,留空等於這封信沒有 `From`,多數伺服器會直接退件——即使轉發主機不需要帳密,還是請填一個寄件位址,或改用會改寫信封寄件者的轉發主機。
+`UserName` 留空會跳過認證步驟。1.1.0 的問題是 `UserName` 同時是寄件者位址,留空等於這封信沒有 `From`,多數伺服器會直接退件;1.2.0 起 `UserName` 留空(跳過認證)搭配 `SenderAddress` 填上寄件位址,就能寄出帶合法 `From` 的信。
 
 ---
 

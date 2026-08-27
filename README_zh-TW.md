@@ -104,6 +104,8 @@ dotnet add package Ozakboy.Mail
 
 > Gmail 要用[應用程式密碼](https://myaccount.google.com/apppasswords),不是帳號密碼。587(STARTTLS)與 465(隱含 SSL)都可以用。
 
+> 寄件者位址要跟登入帳號不同(AWS SES、免驗證中繼)?加上選填的 `"SenderAddress"` 欄位即可——1.2.0 新增,詳見[設定說明](docs/zh-TW/configuration.md)。
+
 **2. 註冊服務(ASP.NET Core):**
 
 ```csharp
