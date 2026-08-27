@@ -1,56 +1,108 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <!-- 目標框架 -->
-    <TargetFramework>net6.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- 目標框架：語法以 netstandard2.0 可用為準 -->
+    <TargetFrameworks>netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
 
     <!-- 套件基本資訊 -->
     <PackageId>Ozakboy.Mail</PackageId>
-    <Version>1.0.2</Version>
+    <AssemblyName>Ozakboy.Mail</AssemblyName>
+    <RootNamespace>Ozakboy.Mail</RootNamespace>
+    <Title>Ozakboy.Mail — One-line SMTP mail sending for .NET</Title>
     <Authors>ozakboy</Authors>
     <Company>ozakboy</Company>
     <Product>Ozakboy.Mail</Product>
-    <Description>簡單易用的 .NET 郵件發送套件，支援 SMTP 協定發送郵件，包含附件功能。支援多位收件者、副本收件者、HTML 格式郵件及 SSL/TLS 加密連線。</Description>
-    <Copyright>Copyright © ozakboy 2025</Copyright>
+    <Copyright>Copyright © ozakboy 2026</Copyright>
+    <Description>Send system email from .NET with one configuration section and one call. Synchronous SendMail and asynchronous SendMailAsync, multiple recipients, CC, attachments, HTML bodies, and STARTTLS / implicit SSL handled for you. Built on MailKit, so port 465 (implicit SSL) and port 587 (STARTTLS) both work out of the box. Targets netstandard2.0, netstandard2.1, net8.0, net9.0 and net10.0.</Description>
+    <PackageTags>email;mail;smtp;send-mail;email-sender;async;mailkit;attachment;html-email;starttls;ssl;gmail;outlook;dotnet;csharp;netstandard</PackageTags>
 
-    <!-- 套件詳細資訊 -->
-    <PackageTags>email;mail;smtp;send-mail;email-sender;gmail;outlook;dotnet;csharp</PackageTags>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <!-- 版本資訊 -->
+    <Version>1.1.0</Version>
+    <PackageVersion>1.1.0</PackageVersion>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
+
+    <!-- 專案連結 -->
     <PackageProjectUrl>https://github.com/ozakboy/ozakboy.Mail</PackageProjectUrl>
-    <PackageReadmeFile>README.md</PackageReadmeFile>
     <RepositoryUrl>https://github.com/ozakboy/ozakboy.Mail</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
 
-    <!-- 版本資訊 -->
-    <AssemblyVersion>1.0.2.0</AssemblyVersion>
-    <FileVersion>1.0.2.0</FileVersion>
-    <PackageReleaseNotes>
-v1.0.2 (2025-12-24)
-- 修正副本收件者 (CC) 錯誤使用 Bcc 的問題
-- 修正 VMailSettings 類別存取修飾詞問題
-- 新增 SMTP 設定和附件的 null 檢查
-- 改善錯誤訊息提示
-- 移除所有 nullable 警告
-- 更新文件說明
-    </PackageReleaseNotes>
+    <!-- 授權與門面 -->
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>logo.png</PackageIcon>
 
-    <!-- 建置設定 -->
+    <!-- 建置產出 -->
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <NoWarn>$(NoWarn);1591</NoWarn>
+    <GenerateDocumentationFile>True</GenerateDocumentationFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+
+    <!-- 可重現建置與原始碼連結 -->
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+
+    <!-- 分析器與程式碼風格 -->
+    <Features>strict</Features>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <PackageReleaseNotes>
+v1.1.0 — MailKit under the hood, plus a first-class async API. No breaking changes: IMail and every existing public member keep their signatures.
+
+ADDED:
+- IMailAsync.SendMailAsync(...) with CancellationToken support. Mail now implements both IMail and IMailAsync.
+- New constructor Mail(VSmtpMailConfig) for configuration coming from environment variables or the Options pattern; throws ArgumentNullException on null.
+- Multi-targeting: netstandard2.0, netstandard2.1, net8.0, net9.0, net10.0 (was net6.0 only).
+
+IMPROVED:
+- Transport moved from System.Net.Mail.SmtpClient to MailKit 4.17.0. Port 465 (implicit SSL) now works — the old client only supported STARTTLS and always failed on 465. Connection security is negotiated automatically for 465 / 587 / 25.
+- Missing SMTP settings now raise InvalidOperationException instead of a NullReferenceException when the configuration binds to nothing.
+- Attachments with an empty or unparsable content type fall back to application/octet-stream instead of failing the send.
+
+TECHNICAL:
+- Deterministic builds, SourceLink, embedded untracked sources and a .snupkg symbol package.
+- .NET analyzers at the latest analysis level with code style enforced in build; the library builds warning-free across all five target frameworks.
+- Microsoft.Extensions.Configuration.Abstractions / .Binder upgraded to 8.0.x.
+- xUnit test project covering the public contract: settings validation, message assembly, recipient/CC mapping, HTML vs plain body, attachment skipping and content types.
+
+Full changelog: https://github.com/ozakboy/ozakboy.Mail/blob/main/docs/en/changelog.md
+Migration guide (1.0.x → 1.1.0): https://github.com/ozakboy/ozakboy.Mail/blob/main/docs/en/migration.md
+    </PackageReleaseNotes>
   </PropertyGroup>
 
-  <!-- 將 README.md 打包到 NuGet -->
+  <!-- 打包到 NuGet 的門面檔案（README 為英文版） -->
   <ItemGroup>
-    <None Include="..\..\..\ozakboy.Mail\README.md" Pack="true" PackagePath="\" />
+    <None Include="..\..\README.md" Pack="True" PackagePath="\" />
+    <None Include="..\..\README_zh-TW.md" />
+    <None Include="..\..\LICENSE" Pack="True" PackagePath="\" />
+    <None Include="..\..\logo.png" Pack="True" PackagePath="\" />
   </ItemGroup>
 
   <!-- NuGet 相依套件 -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="6.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="6.0.0" />
+    <PackageReference Include="MailKit" Version="4.17.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Binder" Version="8.0.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.300">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <!-- 測試專案需存取 Ozakboy.Mail.Core 的內部型別 -->
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleToAttribute">
+      <_Parameter1>Ozakboy.Mail.Tests</_Parameter1>
+    </AssemblyAttribute>
   </ItemGroup>
 
 </Project>

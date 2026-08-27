@@ -1,0 +1,38 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ozakboy.Mail">
+  <defs>
+    <linearGradient id="ymBg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#223148"/>
+      <stop offset="1" stop-color="#111A28"/>
+    </linearGradient>
+    <linearGradient id="ymPaper" x1="64" y1="232" x2="368" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F3F7FC"/>
+      <stop offset="1" stop-color="#D9E3F0"/>
+    </linearGradient>
+    <linearGradient id="ymWing" x1="287" y1="52" x2="380" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5C169"/>
+      <stop offset="1" stop-color="#E2A144"/>
+    </linearGradient>
+    <linearGradient id="ymBody" x1="287" y1="90" x2="380" y2="202" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#DD9138"/>
+      <stop offset="1" stop-color="#C4762A"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 底板：深藍圓角方,深淺背景皆可讀 -->
+  <rect width="512" height="512" rx="112" fill="url(#ymBg)"/>
+
+  <!-- 送出軌跡 -->
+  <path d="M104 306 C 154 214, 238 172, 328 162" stroke="#41597A" stroke-width="12" stroke-linecap="round" stroke-dasharray="4 34" fill="none" opacity="0.85"/>
+
+  <!-- 信封 -->
+  <g>
+    <rect x="64" y="232" width="304" height="208" rx="26" fill="url(#ymPaper)"/>
+    <path d="M64 262 L216 366 L368 262" stroke="#8FA6C4" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </g>
+
+  <!-- 紙飛機 -->
+  <g transform="translate(230 52) scale(1.5)">
+    <path d="M100 0 L0 42 L38 56 Z" fill="url(#ymWing)"/>
+    <path d="M100 0 L38 56 L38 100 L58 78 Z" fill="url(#ymBody)"/>
+  </g>
+</svg>

@@ -9,8 +9,10 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-#region �̪ۨ`�J
+#region 相依注入
+
 builder.Services.AddScoped<IMail, Mail>();
+builder.Services.AddScoped<IMailAsync, Mail>();
 
 #endregion
 

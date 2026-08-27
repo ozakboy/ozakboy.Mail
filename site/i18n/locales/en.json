@@ -1,0 +1,84 @@
+{
+  "header": {
+    "tagline": ".NET mail sending library"
+  },
+  "nav": {
+    "docs": "Docs",
+    "migration": "Migration",
+    "changelog": "Changelog",
+    "sponsor": "Sponsor"
+  },
+  "home": {
+    "hero": {
+      "title": "Ozakboy.Mail",
+      "tagline": "One configuration section, one call, and the mail is out the door.",
+      "subtitle": "Notification mails. Nightly report mails. Verification mails. The kind of email an application sends, not a person. No SMTP client lifetime to manage, no MIME tree to assemble, no TLS mode to guess.",
+      "install": "Get Started",
+      "github": "View on GitHub"
+    },
+    "features": {
+      "title": "Why it is different",
+      "items": {
+        "port465": {
+          "title": "Port 465 actually works",
+          "desc": "MailKit underneath, not System.Net.Mail. SecureSocketOptions.Auto negotiates the right mode for 465, 587 and 25 without you telling it which."
+        },
+        "dualApi": {
+          "title": "Sync is really sync",
+          "desc": "IMail calls MailKit's synchronous API — no hidden .Result or .Wait(). IMailAsync is async all the way down and takes a CancellationToken."
+        },
+        "errors": {
+          "title": "Errors that tell you where to look",
+          "desc": "A failed send lists the four things worth checking — network, host and port, firewall, credentials — with the original exception preserved as InnerException."
+        },
+        "targets": {
+          "title": "netstandard2.0 through net10.0",
+          "desc": "netstandard2.0 / 2.1 plus net8.0 / 9.0 / 10.0. netstandard2.0 covers .NET Framework 4.6.1+, .NET Core 2.0+ and Mono/Xamarin/Unity."
+        },
+        "narrow": {
+          "title": "Deliberately narrow",
+          "desc": "Multiple recipients, CC, attachments, HTML bodies — and that is where it stops. No BCC, no templating engine, no queueing or retry layer."
+        },
+        "config": {
+          "title": "Configure it either way",
+          "desc": "Read the SmtpMailConfig section from appsettings.json, or hand it a VSmtpMailConfig object directly when the settings live in environment variables."
+        }
+      }
+    },
+    "quickstart": {
+      "title": "Send your first mail",
+      "step1": "1. Install the package",
+      "step2": "2. Add the SMTP configuration section",
+      "step3": "3. Send — synchronously or asynchronously"
+    }
+  },
+  "docs": {
+    "title": "Documentation",
+    "intro": "Pick a topic below to get started with Ozakboy.Mail.",
+    "sections": {
+      "gettingStarted": "Getting Started",
+      "configuration": "Configuration",
+      "api": "API Reference",
+      "migration": "Migration",
+      "changelog": "Changelog"
+    }
+  },
+  "sponsor": {
+    "title": "Sponsor",
+    "intro": "If Ozakboy.Mail helps you, consider sponsoring the developer via cryptocurrency or Binance Pay.",
+    "crypto": {
+      "title": "Cryptocurrency"
+    },
+    "usdt": {
+      "title": "USDT (BEP20)",
+      "warningTitle": "BSC (Binance Smart Chain / BEP20) network only",
+      "warningBody": "Sending to other networks (ERC20 / TRC20 / Solana, etc.) will result in permanent loss of funds."
+    },
+    "binancePay": {
+      "title": "Binance Pay",
+      "desc": "Scan to sponsor via Binance Pay"
+    },
+    "copy": "Copy",
+    "copied": "Copied ✓"
+  }
+}

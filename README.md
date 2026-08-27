@@ -1,190 +1,175 @@
-﻿[![nuget](https://img.shields.io/badge/nuget-ozakboy.Mail-blue)](https://www.nuget.org/packages/Ozakboy.Mail/) [![github](https://img.shields.io/badge/github-ozakboy.Mail-blue)](https://github.com/ozakboy/ozakboy.Mail)
+<img src="https://raw.githubusercontent.com/ozakboy/ozakboy.Mail/main/logo.png" width="112" align="right" alt="Ozakboy.Mail" />
 
 # Ozakboy.Mail
 
-簡單易用的 .NET 郵件發送套件，支援 SMTP 協定發送郵件，包含附件功能。
+**One configuration section, one call, and the mail is out the door.**
 
-## 版本
+[English](README.md) | [繁體中文](README_zh-TW.md) · [Changelog](docs/en/changelog.md) · [API Reference](docs/en/api.md) · [NuGet](https://www.nuget.org/packages/Ozakboy.Mail/)
 
-目前版本：**1.0.2**
+Notification mails. Nightly report mails. Verification mails. The kind of email an *application* sends, not a person. Ozakboy.Mail exists so that sending one takes an `SmtpMailConfig` section in `appsettings.json` and a single method call — no SMTP client lifetime to manage, no MIME tree to assemble, no TLS mode to guess.
 
-[查看更新紀錄](CHANGELOG.md)
+✉ &nbsp;·&nbsp;·&nbsp;·&nbsp; ✈
 
-## 要求
+## Send an email
 
-- .NET 6.0 或更高版本
+```csharp
+using Ozakboy.Mail;
 
-## 功能
+IMail mail = new Mail(configuration);
 
-- SMTP 郵件發送
-- 支援多位收件者
-- 支援副本 (CC) 收件者
-- 支援附件檔案
-- 支援 HTML 格式郵件內容
-- 支援 SSL/TLS 加密連線
+var receivers = new List<MailInfo> { new MailInfo("someone@example.com", "Someone") };
 
-## 安裝
+mail.SendMail(
+    receivers,
+    null,                                       // CC
+    null,                                       // attachments
+    "Your nightly report is ready",
+    "<p>The report finished at 03:00.</p>");
+```
 
-透過 NuGet 套件管理員安裝：
+The same thing, asynchronously, with cancellation:
+
+```csharp
+IMailAsync mail = new Mail(configuration);
+
+await mail.SendMailAsync(
+    receivers,
+    null,
+    null,
+    "Your nightly report is ready",
+    "<p>The report finished at 03:00.</p>",
+    true,
+    cancellationToken);
+```
+
+With CC and an attachment:
+
+```csharp
+var cc = new List<MailInfo> { new MailInfo("manager@example.com", "Manager") };
+
+var attachments = new List<AttachmentsInfo>
+{
+    new AttachmentsInfo
+    {
+        FileName = "report.pdf",
+        FileType = MediaTypeNames.Application.Pdf,
+        FileStream = File.OpenRead("report.pdf"),
+    },
+};
+
+await mail.SendMailAsync(receivers, cc, attachments, "Monthly report", "<p>Attached.</p>");
+```
+
+The attachment streams are disposed for you once the send succeeds — see [the stream ownership contract](docs/en/api.md#attachment-stream-ownership).
+
+## What this is
+
+A small SMTP sending library with a deliberately narrow surface:
+
+- `SendMail` / `SendMailAsync` — multiple recipients, CC, attachments, HTML or plain-text bodies
+- Configuration from `appsettings.json`, or straight from a `VSmtpMailConfig` object when your settings come from environment variables
+- Two interfaces so you can inject either style: `IMail` (sync) and `IMailAsync` (async)
+
+And what it is **not**: no BCC, no templating engine, no queueing or retry layer, no mail-merge, no IMAP/POP. If you need those, use [MailKit](https://github.com/jstedfast/MailKit) directly — that is what this library is built on.
+
+## Why it is different
+
+**MailKit underneath, not `System.Net.Mail`.** The .NET built-in `SmtpClient` only speaks STARTTLS, so port 465 (implicit SSL) simply never worked — a classic afternoon lost to "my settings are right but nothing sends". Since 1.1.0 the transport is MailKit with `SecureSocketOptions.Auto`, which negotiates the right mode for 465, 587 and 25 without you telling it which.
+
+**Errors that tell you where to look.** A failed send does not surface a raw socket error. It throws `InvalidOperationException` with the four things actually worth checking — network, host/port, firewall, credentials — with your configured host and port interpolated, and the original exception preserved as `InnerException` for your logs.
+
+**No learning curve to pay off.** MailKit is excellent and correspondingly large: `SmtpClient`, `MimeMessage`, `BodyBuilder`, `MimePart`, `ContentType`, `SecureSocketOptions`. To send a notification mail you should not have to learn any of them. Here the vocabulary is `MailInfo`, `AttachmentsInfo`, and one method.
+
+**Sync is really sync.** The synchronous path calls MailKit's synchronous API. There is no `.Result` or `.Wait()` hidden inside waiting to deadlock your UI or ASP.NET context.
+
+## Install and send your first mail
 
 ```bash
 dotnet add package Ozakboy.Mail
 ```
 
-## 設定
-
-### 1. 建立 appsettings.json
-
-在專案根目錄建立 `appsettings.json` 檔案並加入 SMTP 設定：
-
-#### Gmail 設定範例
+**1. Add the SMTP section to `appsettings.json`:**
 
 ```json
 {
   "SmtpMailConfig": {
-    "Port": 587,
     "Host": "smtp.gmail.com",
+    "Port": 587,
     "UserName": "your-email@gmail.com",
     "Password": "your-app-password",
-    "Name": "寄件者顯示名稱"
+    "Name": "Sender display name"
   }
 }
 ```
 
-**重要提醒：使用 Gmail 時請注意**
-- Port 請使用 `587` (TLS)
-- Password 需使用「應用程式密碼」而非 Gmail 帳號密碼
-- 如何取得應用程式密碼：[Google 帳戶安全性設定](https://myaccount.google.com/security)
+> Gmail requires an [app password](https://myaccount.google.com/apppasswords), not your account password. Port 587 (STARTTLS) and 465 (implicit SSL) both work.
 
-#### 其他 SMTP 伺服器設定範例
-
-```json
-{
-  "SmtpMailConfig": {
-    "Port": 25,
-    "Host": "你的SMTP HOST",
-    "UserName": "帳號",
-    "Password": "密碼",
-    "Name": "你的寄信名稱"
-  }
-}
-```
-
-### 2. 註冊服務
-
-#### WebAPI 專案 (Program.cs)
+**2. Register it (ASP.NET Core):**
 
 ```csharp
 builder.Services.AddScoped<IMail, Mail>();
+builder.Services.AddScoped<IMailAsync, Mail>();
 ```
 
-#### Console 或其他類型專案
+Or build it by hand in a console app:
 
 ```csharp
-using Microsoft.Extensions.Configuration;
-using Ozakboy.Mail;
-
-var builder = new ConfigurationBuilder()
+var configuration = new ConfigurationBuilder()
     .SetBasePath(Directory.GetCurrentDirectory())
-    .AddJsonFile("appsettings.json");
-var app = builder.Build();
+    .AddJsonFile("appsettings.json")
+    .Build();
 
-IMail Mail = new Mail(app);
+IMail mail = new Mail(configuration);
 ```
 
-**需要額外安裝的套件：**
-
-```bash
-dotnet add package Microsoft.Extensions.Configuration
-dotnet add package Microsoft.Extensions.Configuration.Binder
-dotnet add package Microsoft.Extensions.Configuration.Json
-```
-
-## 使用方法
-
-### SendMail 方法
-
-發送郵件的主要方法。
-
-#### 參數說明
-
-- `ReceiveInfos` (List&lt;MailInfo&gt;) - 收件人列表
-- `CCInfos` (List&lt;MailInfo&gt;) - 副本收件人列表
-- `AttachmentsInfos` (List&lt;AttachmentsInfo&gt;) - 附件列表
-- `MailSubject` (string) - 郵件主旨
-- `MailBody` (string) - 郵件內容
-- `IsBodyHtml` (bool) - 內容是否為 HTML 格式，預設為 true
-
-#### 基本範例
+Settings living in environment variables instead? Skip `IConfiguration` entirely:
 
 ```csharp
-using Ozakboy.Mail;
-
-// 建立收件者
-List<MailInfo> receivers = new List<MailInfo>
+IMailAsync mail = new Mail(new VSmtpMailConfig
 {
-    new MailInfo("receiver@example.com", "收件者名稱")
-};
-
-// 發送純文字郵件
-Mail.SendMail(receivers, null, null, "測試主旨", "測試內容", false);
-```
-
-#### 完整範例（包含副本和附件）
-
-```csharp
-using Ozakboy.Mail;
-using System.Net.Mime;
-
-// 收件者
-List<MailInfo> receivers = new List<MailInfo>
-{
-    new MailInfo("receiver1@example.com", "收件者1"),
-    new MailInfo("receiver2@example.com") // 可以不指定名稱
-};
-
-// 副本收件者
-List<MailInfo> ccReceivers = new List<MailInfo>
-{
-    new MailInfo("cc@example.com", "副本收件者")
-};
-
-// 附件
-List<AttachmentsInfo> attachments = new List<AttachmentsInfo>();
-FileStream fileStream = new FileStream("document.pdf", FileMode.Open);
-attachments.Add(new AttachmentsInfo
-{
-    FileName = "文件.pdf",
-    FileType = MediaTypeNames.Application.Pdf,
-    FileStream = fileStream
+    Host = Environment.GetEnvironmentVariable("SMTP_HOST"),
+    Port = int.Parse(Environment.GetEnvironmentVariable("SMTP_PORT")),
+    UserName = Environment.GetEnvironmentVariable("SMTP_USER"),
+    Password = Environment.GetEnvironmentVariable("SMTP_PASSWORD"),
+    Name = "Sender display name",
 });
-
-// 發送郵件
-Mail.SendMail(
-    receivers,
-    ccReceivers,
-    attachments,
-    "重要通知",
-    "<h1>這是 HTML 郵件</h1><p>內容...</p>",
-    true
-);
 ```
 
-## 相依套件
+**3. Send.** That is the whole setup.
 
-本套件自動包含以下相依項目：
+✈ &nbsp;·&nbsp;·&nbsp;·&nbsp; ✉
 
-- Microsoft.Extensions.Configuration.Abstractions (6.0.0)
-- Microsoft.Extensions.Configuration.Binder (6.0.0)
+## Compatibility
 
-## 授權
+| Target framework | Supported |
+|---|---|
+| .NET 10.0 | ✅ |
+| .NET 9.0 | ✅ |
+| .NET 8.0 | ✅ |
+| .NET Standard 2.1 | ✅ |
+| .NET Standard 2.0 | ✅ |
 
-本專案採用 MIT 授權條款。
+.NET Standard 2.0 covers .NET Framework 4.6.1+, .NET Core 2.0+ and Mono/Xamarin/Unity.
 
-## 問題回報
+Dependencies: `MailKit`, `Microsoft.Extensions.Configuration.Abstractions`, `Microsoft.Extensions.Configuration.Binder`.
 
-如有任何問題或建議，歡迎在 [GitHub Issues](https://github.com/ozakboy/ozakboy.Mail/issues) 提出。
+Upgrading from 1.0.x? Nothing to change — see the [migration guide](docs/en/migration.md).
 
-## 貢獻
+## Documentation
 
-歡迎提交 Pull Request 來改善此專案！
+| | |
+|---|---|
+| [Getting Started](docs/en/getting-started.md) | Install, configure, first mail — sync and async |
+| [Configuration](docs/en/configuration.md) | Every `SmtpMailConfig` field, environment variables, common mail providers |
+| [API Reference](docs/en/api.md) | Every public member, parameter and exception |
+| [Migration](docs/en/migration.md) | 1.0.x → 1.1.0 |
+| [Changelog](docs/en/changelog.md) | Version history |
+
+## License
+
+MIT.
+
+## Support
+
+- [Report an issue](https://github.com/ozakboy/ozakboy.Mail/issues)
+- [Open a pull request](https://github.com/ozakboy/ozakboy.Mail/pulls)

@@ -1,0 +1,84 @@
+{
+  "header": {
+    "tagline": ".NET 寄信函式庫"
+  },
+  "nav": {
+    "docs": "文件",
+    "migration": "升級指南",
+    "changelog": "更新紀錄",
+    "sponsor": "贊助"
+  },
+  "home": {
+    "hero": {
+      "title": "Ozakboy.Mail",
+      "tagline": "一個設定區段、一行呼叫,信就寄出去了。",
+      "subtitle": "通知信、報表信、驗證信——由系統寄出、不是人手動寄的那種信。不必管 SMTP 連線生命週期、不必組 MIME 結構,也不必猜這台主機要用哪種 TLS。",
+      "install": "快速上手",
+      "github": "查看 GitHub"
+    },
+    "features": {
+      "title": "為什麼不一樣",
+      "items": {
+        "port465": {
+          "title": "465 埠真的能用",
+          "desc": "底層是 MailKit,不是 System.Net.Mail。採用 SecureSocketOptions.Auto,465、587、25 都由它自己判斷該用哪種加密模式。"
+        },
+        "dualApi": {
+          "title": "同步就是真的同步",
+          "desc": "IMail 走 MailKit 同步 API,裡面沒藏 .Result 或 .Wait();IMailAsync 則是完整非同步,支援 CancellationToken。"
+        },
+        "errors": {
+          "title": "錯誤訊息會指路",
+          "desc": "寄送失敗不丟生的 socket 錯誤,而是列出真正該檢查的四件事——網路、主機與埠、防火牆、帳密,原始例外保留在 InnerException。"
+        },
+        "targets": {
+          "title": "從 netstandard2.0 到 net10.0",
+          "desc": "netstandard2.0 / 2.1 與 net8.0 / 9.0 / 10.0 全支援;netstandard2.0 也涵蓋 .NET Framework 4.6.1+。"
+        },
+        "narrow": {
+          "title": "刻意做窄",
+          "desc": "多收件人、副本、附件、HTML 內文,做到這裡為止。沒有密件副本、沒有樣板引擎、沒有佇列與重試。"
+        },
+        "config": {
+          "title": "設定放哪都行",
+          "desc": "從 appsettings.json 的 SmtpMailConfig 區段讀,或直接丟一個 VSmtpMailConfig 物件——設定在環境變數時特別好用。"
+        }
+      }
+    },
+    "quickstart": {
+      "title": "寄出第一封信",
+      "step1": "1. 安裝套件",
+      "step2": "2. 加上 SMTP 設定區段",
+      "step3": "3. 寄出(同步與非同步)"
+    }
+  },
+  "docs": {
+    "title": "文件",
+    "intro": "從下方主題開始認識 Ozakboy.Mail。",
+    "sections": {
+      "gettingStarted": "快速上手",
+      "configuration": "設定說明",
+      "api": "API 文件",
+      "migration": "升級指南",
+      "changelog": "更新紀錄"
+    }
+  },
+  "sponsor": {
+    "title": "贊助",
+    "intro": "如果 Ozakboy.Mail 對您有幫助,歡迎透過加密貨幣或 Binance Pay 贊助開發者。",
+    "crypto": {
+      "title": "加密貨幣"
+    },
+    "usdt": {
+      "title": "USDT (BEP20)",
+      "warningTitle": "僅限 BSC (Binance Smart Chain / BEP20) 網路",
+      "warningBody": "匯到其他網路 (ERC20 / TRC20 / Solana 等) 將永久遺失,無法找回。"
+    },
+    "binancePay": {
+      "title": "Binance Pay",
+      "desc": "掃描以透過 Binance Pay 贊助"
+    },
+    "copy": "複製",
+    "copied": "已複製 ✓"
+  }
+}
