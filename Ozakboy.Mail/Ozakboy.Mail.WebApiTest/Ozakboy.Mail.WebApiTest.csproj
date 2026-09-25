@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
-    <Nullable>enable</Nullable>
+    <!-- 手動測試範例:跟著最新 LTS 走,net8.0 於 2026-11 終止支援 -->
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <!-- 範例專案：分析器標準只嚴格要求主函式庫 -->
@@ -10,8 +10,13 @@
     <EnableNETAnalyzers>false</EnableNETAnalyzers>
   </PropertyGroup>
 
+  <!--
+    OpenAPI 文件改用 .NET 9+ 範本內建的 Microsoft.AspNetCore.OpenApi(第一方套件,無第三方遞移相依),
+    取代 Swashbuckle.AspNetCore 6.9.0(第三方,且 6.x 不在 .NET 10 的支援矩陣)。
+    文件端點:/openapi/v1.json(僅開發環境)。
+  -->
   <ItemGroup>
-    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.9.0" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
   </ItemGroup>
 
   <ItemGroup>
