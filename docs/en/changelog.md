@@ -10,6 +10,21 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [Unreleased]
+
+> Build-infrastructure and dependency refresh only. **No changes to the library's code or public API**; the package version stays 1.2.0.
+
+### Technical
+
+- **Dependencies refreshed**: `MailKit` 4.17.0 → 4.18.0; `Microsoft.Extensions.Configuration.Abstractions` 8.0.0 → 10.0.12 and `Microsoft.Extensions.Configuration.Binder` 8.0.2 → 10.0.12. Both 10.x packages still ship `netstandard2.0` assets, so the target framework list (`netstandard2.0`, `netstandard2.1`, `net8.0`, `net9.0`, `net10.0`) is unchanged.
+- **SourceLink via the .NET SDK** (`PublishRepositoryUrl` + `EmbedUntrackedSources`). The `Microsoft.SourceLink.GitHub` plug-in package is gone, and with it the `NU1902` security advisory its `Microsoft.Build.Tasks.Git` dependency raised on every build.
+- **Tests moved from xUnit 2.9 + `Microsoft.NET.Test.Sdk` to MSTest 4.4 on Microsoft.Testing.Platform** (`EnableMSTestRunner`, `TestingPlatformDotnetTestSupport`, repo-level `global.json` with `test.runner`). All 29 test cases were ported one-to-one (`[Fact]` / `[Theory]` + `[InlineData]` → `[TestMethod]` / `[DataRow]`); the test project's transitive package graph no longer contains `Newtonsoft.Json` or `Microsoft.NET.Test.Sdk`. Run with `dotnet test --solution Ozakboy.Mail/Ozakboy.Mail.sln`.
+- **`Directory.Build.props`** now centralises the version, package metadata, analyzer level, deterministic build and SourceLink settings, matching the other `Ozakboy.*` packages; the library builds with `TreatWarningsAsErrors` across all five target frameworks.
+- **CI**: new GitHub Actions workflow `build.yml` (restore, Release build, `dotnet test --solution … --report-trx`, trx upload) runs on every push to `main` and every pull request. The site deployment workflow is untouched.
+- **Manual sample projects** `Ozakboy.Mail.TEST` and `Ozakboy.Mail.WebApiTest` moved from `net8.0` (end of support November 2026) to `net10.0`. The Web API sample replaces `Swashbuckle.AspNetCore` 6.9.0 with the first-party `Microsoft.AspNetCore.OpenApi` 10.0.12 that the .NET 10 template uses; the document is served at `/openapi/v1.json` in Development.
+
+---
+
 ## [1.2.0] - 2026-08-28
 
 > The sender address and the login account can now be separate. **No breaking changes**: with `SenderAddress` left empty, behaviour is identical to 1.1.0.

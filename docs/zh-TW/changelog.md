@@ -10,6 +10,21 @@ description: Ozakboy.Mail 的所有重要變更。
 
 ---
 
+## [Unreleased]
+
+> 只有建置基礎設施與相依套件的更新。**函式庫程式碼與公開 API 完全沒有變動**,套件版號維持 1.2.0。
+
+### 技術改進
+
+- **相依套件更新**:`MailKit` 4.17.0 → 4.18.0;`Microsoft.Extensions.Configuration.Abstractions` 8.0.0 → 10.0.12、`Microsoft.Extensions.Configuration.Binder` 8.0.2 → 10.0.12。兩個 10.x 套件仍提供 `netstandard2.0` 資產,目標框架清單(`netstandard2.0`、`netstandard2.1`、`net8.0`、`net9.0`、`net10.0`)維持不變。
+- **SourceLink 改用 .NET SDK 內建支援**(`PublishRepositoryUrl` + `EmbedUntrackedSources`)。移除 `Microsoft.SourceLink.GitHub` 外掛套件,連帶消除它經由 `Microsoft.Build.Tasks.Git` 每次建置都出現的 `NU1902` 安全通報。
+- **測試專案由 xUnit 2.9 + `Microsoft.NET.Test.Sdk` 改為 MSTest 4.4 + Microsoft.Testing.Platform**(`EnableMSTestRunner`、`TestingPlatformDotnetTestSupport`、repo 根目錄的 `global.json` 設定 `test.runner`)。29 個測試案例一對一移植(`[Fact]` / `[Theory]` + `[InlineData]` → `[TestMethod]` / `[DataRow]`);測試專案的遞移相依不再含 `Newtonsoft.Json` 與 `Microsoft.NET.Test.Sdk`。執行方式:`dotnet test --solution Ozakboy.Mail/Ozakboy.Mail.sln`。
+- **新增 `Directory.Build.props`**,把版號、套件中繼資料、分析器等級、可重現建置與 SourceLink 設定集中管理,與其他 `Ozakboy.*` 套件一致;函式庫在五個目標框架下皆以 `TreatWarningsAsErrors` 建置。
+- **CI**:新增 GitHub Actions 工作流程 `build.yml`(restore、Release 建置、`dotnet test --solution … --report-trx`、上傳 trx),每次 push 到 `main` 與每個 pull request 都會執行。網站部署的工作流程不受影響。
+- **手動測試範例專案** `Ozakboy.Mail.TEST` 與 `Ozakboy.Mail.WebApiTest` 從 `net8.0`(2026 年 11 月終止支援)升到 `net10.0`。Web API 範例以 .NET 10 範本採用的第一方套件 `Microsoft.AspNetCore.OpenApi` 10.0.12 取代 `Swashbuckle.AspNetCore` 6.9.0;開發環境下文件位於 `/openapi/v1.json`。
+
+---
+
 ## [1.2.0] - 2026-08-28
 
 > 寄件者位址與認證帳號從此可以分離。**無破壞性變更**:`SenderAddress` 留空時行為與 1.1.0 完全相同。
