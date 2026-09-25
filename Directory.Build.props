@@ -1,0 +1,97 @@
+<Project>
+
+  <!--
+    套件 repo 統一建置設定(ozakboy 套件家族標準,比照 Ozakboy.Http)。
+    版號、授權、分析器層級、SourceLink 集中於此,各 csproj 只放自己專屬的 PackageId、目標框架與描述。
+    Shared build settings for the whole repo (ozakboy package-family standard, mirrors Ozakboy.Http).
+    Version, licensing, analyzer level and SourceLink live here; each csproj keeps only its own
+    PackageId, target frameworks and description.
+  -->
+
+  <!--
+    先推導 IsTestProject。
+    這個屬性平常由測試 SDK 設定,但 Directory.Build.props 的匯入時機早於測試 SDK,
+    在這裡直接拿它當條件會永遠求值為空,底下的測試專案設定就完全不會生效。
+    因此以專案名稱慣例(*.Tests)自行推導一次;若呼叫端已明確指定則尊重原值。
+    注意 Ozakboy.Mail.TEST(全大寫)是手動測試的主控台範例,不是單元測試專案,不在此列。
+  -->
+  <PropertyGroup>
+    <IsTestProject Condition="'$(IsTestProject)' == '' AND $(MSBuildProjectName.EndsWith('.Tests'))">true</IsTestProject>
+  </PropertyGroup>
+
+  <!--
+    語言設定。目標框架刻意不在這裡統一:本 repo 的主函式庫是多目標
+    (netstandard2.0;netstandard2.1;net8.0;net9.0;net10.0),測試與範例專案各自單目標 net10.0,
+    由各 csproj 自行宣告。
+  -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- 版號(SemVer)。發版時只改這裡;AssemblyVersion / FileVersion 由 SDK 自動推導為 1.2.0.0。 -->
+  <PropertyGroup>
+    <VersionPrefix>1.2.0</VersionPrefix>
+  </PropertyGroup>
+
+  <!--
+    靜態分析:主函式庫零警告建置,警告即錯誤。
+    AnalysisLevel 維持 latest(而非 latest-all):函式庫以 netstandard2.0 可用的語法為準,
+    latest-all 會要求改動既有程式碼,那不屬於建置基礎設施的範圍。
+    範例專案(TEST / WebApiTest)在各自 csproj 關閉分析器,csproj 的設定會覆蓋這裡。
+  -->
+  <PropertyGroup Condition="'$(IsTestProject)' != 'true'">
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Features>strict</Features>
+  </PropertyGroup>
+
+  <!-- 測試專案:保留分析器但不因警告中斷,避免測試樣板碼被規則卡住 -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <IsPackable>false</IsPackable>
+    <!--
+      CA1707:測試方法慣用 Method_Scenario_Expected 的底線命名,可讀性優於 PascalCase 長字串。
+      MSTEST0037:建議改用 Assert.IsLessThanOrEqualTo 這類專用 API;但那些多載無法附帶自訂失敗訊息,
+                  而測試失敗時的訊息比斷言方法的名稱更有價值,故不強制。
+      CA1859:測試刻意以介面型別(IMail / IMailAsync)宣告變數,驗證的是介面契約而非具體類別,
+             改成具體型別反而讓測試失去意義。
+    -->
+    <NoWarn>$(NoWarn);CA1707;MSTEST0037;CA1859</NoWarn>
+  </PropertyGroup>
+
+  <!-- 套件中繼資料(共用部分) -->
+  <PropertyGroup>
+    <Authors>ozakboy</Authors>
+    <Company>ozakboy</Company>
+    <Copyright>Copyright © ozakboy 2026</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <!-- ozakboy 套件家族共用的品牌圖示,顯示於 nuget.org 與 IDE 的套件管理員 -->
+    <PackageIcon>logo.png</PackageIcon>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <PackageProjectUrl>https://github.com/ozakboy/ozakboy.Mail</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ozakboy/ozakboy.Mail</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <!--
+    可重現建置、SourceLink 與符號檔。
+    SourceLink 用 .NET SDK 內建的支援(PublishRepositoryUrl + EmbedUntrackedSources),
+    不再引用 Microsoft.SourceLink.GitHub 外掛套件:它會遞移帶進有安全通報(NU1902)的
+    Microsoft.Build.Tasks.Git,而 SDK 8+ 內建的 SourceLink 已足夠。
+  -->
+  <PropertyGroup>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+</Project>
