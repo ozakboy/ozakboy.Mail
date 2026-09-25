@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Ozakboy.Mail;
 using Ozakboy.Mail.ViewModels;
-using Xunit;
 
 namespace Ozakboy.Mail.Tests
 {
@@ -12,39 +11,40 @@ namespace Ozakboy.Mail.Tests
     /// Mail 公開契約測試:建構子與設定驗證。
     /// 這些路徑全部在連線之前就結束,不需要真實 SMTP 伺服器。
     /// </summary>
+    [TestClass]
     public class MailContractTests
     {
         private const string MissingConfigMessage = "SMTP 設定未正確配置";
 
-        [Fact]
+        [TestMethod]
         public void 建構子_傳入null的SmtpConfig_應擲出ArgumentNullException()
         {
-            var ex = Assert.Throws<ArgumentNullException>(() => new Mail((VSmtpMailConfig)null));
+            var ex = Assert.ThrowsExactly<ArgumentNullException>(() => new Mail((VSmtpMailConfig)null));
 
-            Assert.Equal("smtpConfig", ex.ParamName);
+            Assert.AreEqual("smtpConfig", ex.ParamName);
         }
 
-        [Fact]
+        [TestMethod]
         public void 建構子_傳入有效SmtpConfig_應可建立實例並同時實作兩個介面()
         {
             var mail = new Mail(CreateSmtpConfig());
 
-            Assert.IsAssignableFrom<IMail>(mail);
-            Assert.IsAssignableFrom<IMailAsync>(mail);
+            Assert.IsInstanceOfType<IMail>(mail);
+            Assert.IsInstanceOfType<IMailAsync>(mail);
         }
 
-        [Fact]
+        [TestMethod]
         public void SendMail_組態為空_應擲出InvalidOperationException並帶出設定未配置訊息()
         {
             IMail mail = new Mail(new ConfigurationBuilder().Build());
 
-            var ex = Assert.Throws<InvalidOperationException>(
+            var ex = Assert.ThrowsExactly<InvalidOperationException>(
                 () => mail.SendMail(null, null, null, "主旨", "內文"));
 
-            Assert.Contains(MissingConfigMessage, ex.Message, StringComparison.Ordinal);
+            StringAssert.Contains(ex.Message, MissingConfigMessage, StringComparison.Ordinal);
         }
 
-        [Fact]
+        [TestMethod]
         public void SendMail_組態有內容但缺少SmtpMailConfig區段_應擲出InvalidOperationException()
         {
             var configuration = new ConfigurationBuilder()
@@ -56,24 +56,24 @@ namespace Ozakboy.Mail.Tests
 
             IMail mail = new Mail(configuration);
 
-            var ex = Assert.Throws<InvalidOperationException>(
+            var ex = Assert.ThrowsExactly<InvalidOperationException>(
                 () => mail.SendMail(null, null, null, "主旨", "內文"));
 
-            Assert.Contains(MissingConfigMessage, ex.Message, StringComparison.Ordinal);
+            StringAssert.Contains(ex.Message, MissingConfigMessage, StringComparison.Ordinal);
         }
 
-        [Fact]
+        [TestMethod]
         public async Task SendMailAsync_組態為空_應擲出InvalidOperationException()
         {
             IMailAsync mail = new Mail(new ConfigurationBuilder().Build());
 
-            var ex = await Assert.ThrowsAsync<InvalidOperationException>(
+            var ex = await Assert.ThrowsExactlyAsync<InvalidOperationException>(
                 () => mail.SendMailAsync(null, null, null, "主旨", "內文"));
 
-            Assert.Contains(MissingConfigMessage, ex.Message, StringComparison.Ordinal);
+            StringAssert.Contains(ex.Message, MissingConfigMessage, StringComparison.Ordinal);
         }
 
-        [Fact]
+        [TestMethod]
         public void SendMail_組態有完整SmtpMailConfig區段_不應擲出設定未配置例外()
         {
             var configuration = new ConfigurationBuilder()
@@ -90,12 +90,12 @@ namespace Ozakboy.Mail.Tests
             var settings = configuration.Get<VMailSettings>();
 
             // 只驗證綁定結果(真正寄送需要 SMTP 伺服器,不在單元測試範圍)
-            Assert.NotNull(settings);
-            Assert.NotNull(settings.SmtpMailConfig);
-            Assert.Equal("smtp.example.com", settings.SmtpMailConfig.Host);
-            Assert.Equal(587, settings.SmtpMailConfig.Port);
-            Assert.Equal("sender@example.com", settings.SmtpMailConfig.UserName);
-            Assert.Equal("測試寄件者", settings.SmtpMailConfig.Name);
+            Assert.IsNotNull(settings);
+            Assert.IsNotNull(settings.SmtpMailConfig);
+            Assert.AreEqual("smtp.example.com", settings.SmtpMailConfig.Host);
+            Assert.AreEqual(587, settings.SmtpMailConfig.Port);
+            Assert.AreEqual("sender@example.com", settings.SmtpMailConfig.UserName);
+            Assert.AreEqual("測試寄件者", settings.SmtpMailConfig.Name);
         }
 
         internal static VSmtpMailConfig CreateSmtpConfig()

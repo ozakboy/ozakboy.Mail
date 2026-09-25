@@ -2,29 +2,57 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <LangVersion>latest</LangVersion>
     <AssemblyName>Ozakboy.Mail.Tests</AssemblyName>
     <RootNamespace>Ozakboy.Mail.Tests</RootNamespace>
-    <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- 測試刻意傳入 null 驗證防禦行為,關閉可為 null 註解免得樣板碼被警告淹沒 -->
     <Nullable>disable</Nullable>
-    <!-- 測試專案放鬆 code style 強制（分析器標準只嚴格要求主函式庫） -->
-    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
-    <EnableNETAnalyzers>false</EnableNETAnalyzers>
+
+    <!--
+      改用 MSTest 內建的 Microsoft.Testing.Platform 執行器,不走舊的 VSTest。
+      理由是相依政策:VSTest 那條路徑(Microsoft.NET.Test.Sdk)會遞移帶進第三方套件
+      (xunit 2.x + Test.Sdk 的組合在本 repo 曾帶進 Newtonsoft.Json 13.0.3),
+      而本專案的判定標準是遞移相依而非套件名稱。搭配 repo 根目錄的 global.json(test.runner),
+      .NET 10 的 dotnet test 才會走 MTP。
+      Uses MSTest's built-in Microsoft.Testing.Platform runner instead of the legacy VSTest path. This is a
+      dependency-policy decision: the VSTest path (Microsoft.NET.Test.Sdk) transitively pulls in third-party
+      libraries (the previous xunit 2.x + Test.Sdk setup carried Newtonsoft.Json 13.0.3), and this project
+      judges by the transitive graph rather than by package name. The repo-level global.json (test.runner)
+      is what makes dotnet test on .NET 10 pick MTP up.
+    -->
+    <EnableMSTestRunner>true</EnableMSTestRunner>
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+    <OutputType>Exe</OutputType>
   </PropertyGroup>
 
+  <!--
+    刻意不參照 MSTest 整合套件(metapackage),而是直接點名它底下需要的部分:
+    MSTest 4.x 的 metapackage 仍以 include="All" 帶著 Microsoft.NET.Test.Sdk,
+    與「不得引用 Test.Sdk」的家族規範衝突。
+    覆蓋率由 Microsoft.Testing.Extensions.CodeCoverage 提供,trx 報告由 TrxReport 提供,兩者都不經過 VSTest。
+    Deliberately avoids the MSTest metapackage and names the pieces it needs instead: the 4.x metapackage
+    still references Microsoft.NET.Test.Sdk with include="All", which the family rules forbid.
+    Coverage comes from Microsoft.Testing.Extensions.CodeCoverage and trx reports from TrxReport, neither via VSTest.
+  -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    <PackageReference Include="MSTest.TestAdapter" Version="4.4.1" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.4.1" />
+    <PackageReference Include="MSTest.Analyzers" Version="4.4.1">
       <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
-    <PackageReference Include="Microsoft.Extensions.Configuration" Version="8.0.0" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.11.2" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.4.1" />
+    <!-- ConfigurationBuilder 與 AddInMemoryCollection 來自這個套件,測試組態綁定路徑要用 -->
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="10.0.12" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Ozakboy.Mail\Ozakboy.Mail.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
   </ItemGroup>
 
 </Project>
