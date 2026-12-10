@@ -1,6 +1,23 @@
 ---
 title: Migration Guide
-description: Upgrade Ozakboy.Mail from 1.0.x to 1.1.0. No breaking changes; port 465 now works.
+description: Upgrade Ozakboy.Mail from 1.2.x to 1.3.0 (MailKit 5 security update) and from 1.0.x to 1.1.0. No breaking changes in the Ozakboy.Mail API.
+---
+
+# Migration Guide — 1.2.x → 1.3.0
+
+**Short version: bump the version number.** Your Ozakboy.Mail code does not change. 1.3.0 is a security update. The MailKit dependency moves from 4.17.0 to 5.1.0 to remove a vulnerable `System.Security.Cryptography.Pkcs` version. See the [changelog](./changelog.md) for the advisories.
+
+```bash
+dotnet add package Ozakboy.Mail --version 1.3.0
+```
+
+Check two cases after the upgrade:
+
+1. **Your project references MailKit 4.x directly.** Upgrade that reference to 5.1.0 or later. If you do not, restore fails with NU1605 (package downgrade). Read the [MailKit porting guide](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md) if your own code calls MailKit.
+2. **Your project uses S/MIME, OpenPGP, DKIM or BouncyCastle through the MimeKit package that Ozakboy.Mail brought in.** MailKit 5 depends on `MimeKit.Core`, which does not include those features. Add `MimeKit.Cryptography` (or `MimeKit`) to your project.
+
+If neither case applies, no other change is necessary.
+
 ---
 
 # Migration Guide — 1.0.x → 1.1.0

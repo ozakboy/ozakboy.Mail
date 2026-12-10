@@ -10,6 +10,27 @@ description: Ozakboy.Mail 的所有重要變更。
 
 ---
 
+## [1.3.0] - 2026-12-10
+
+> 安全性更新:MailKit 相依由 4.17.0 升到 5.1.0。**Ozakboy.Mail 的公開 API 沒有任何變動**;之所以升 Minor,是因為你專案的相依樹會跟著改變,升級前請看下方「升級注意事項」。
+
+### 問題修正
+
+- **從相依樹移除有弱點的套件**:1.2.0 經 MailKit 4.17.0 → MimeKit 間接帶進 `System.Security.Cryptography.Pkcs` 8.0.1 / 10.0.0,受 CVE-2026-84008([GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx),高風險,阻斷服務)與 CVE-2026-70162([GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7),中風險,阻斷服務)影響。MailKit 5.1.0 改依賴 `MimeKit.Core`,不再用到 `System.Security.Cryptography.Pkcs` 與 BouncyCastle。
+
+### 技術改進
+
+- `Microsoft.SourceLink.GitHub` 10.0.300 → 10.0.303,修正 `Microsoft.Build.Tasks.Git` 的 CVE-2026-62900([GHSA-23fw-v26w-5fgq](https://github.com/advisories/GHSA-23fw-v26w-5fgq))。這個套件只在建置期使用,不會打包進 NuGet 套件。
+- 範例專案 `Ozakboy.Mail.TEST`:`Microsoft.Extensions.Configuration.Json` 8.0.0 → 8.0.1,換掉有弱點的 `System.Text.Json` 8.0.0(範例專案不對外發佈)。
+
+### 升級注意事項
+
+- **你的專案自己也直接參考 MailKit 4.x**:請一併升到 5.1.0 以上,否則還原時會出現 NU1605(套件降級)錯誤。
+- **你的專案靠 Ozakboy.Mail 間接帶進的 MimeKit 使用 S/MIME、OpenPGP、DKIM 或 BouncyCastle**:MailKit 5 不再帶進這些功能,請自行加入 `MimeKit.Cryptography`(或 `MimeKit`)套件。
+- 寄信行為不變:伺服器拒收收件人時,`SendMail` / `SendMailAsync` 照樣擲出同樣的 `InvalidOperationException`。
+
+---
+
 ## [1.2.0] - 2026-08-28
 
 > 寄件者位址與認證帳號從此可以分離。**無破壞性變更**:`SenderAddress` 留空時行為與 1.1.0 完全相同。

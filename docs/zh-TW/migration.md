@@ -1,6 +1,23 @@
 ---
 title: 升級指南
-description: Ozakboy.Mail 從 1.0.x 升到 1.1.0。無破壞性變更;465 埠終於可以用了。
+description: Ozakboy.Mail 從 1.2.x 升到 1.3.0(MailKit 5 安全性更新),以及從 1.0.x 升到 1.1.0。Ozakboy.Mail 的 API 無破壞性變更。
+---
+
+# 升級指南 — 1.2.x → 1.3.0
+
+**一句話版本:把版號改掉就好,你呼叫 Ozakboy.Mail 的程式碼不用動。** 1.3.0 是安全性更新:MailKit 相依由 4.17.0 升到 5.1.0,藉此移除有弱點的 `System.Security.Cryptography.Pkcs`,通報細節見[更新紀錄](./changelog.md)。
+
+```bash
+dotnet add package Ozakboy.Mail --version 1.3.0
+```
+
+升級後檢查兩種情況:
+
+1. **你的專案自己也直接參考 MailKit 4.x**:請一併升到 5.1.0 以上,否則還原時會出現 NU1605(套件降級)錯誤。你自己的程式碼若有直接呼叫 MailKit,請看 [MailKit 移植指南](https://github.com/jstedfast/MailKit/blob/master/PortingGuide.md)。
+2. **你的專案靠 Ozakboy.Mail 間接帶進的 MimeKit 使用 S/MIME、OpenPGP、DKIM 或 BouncyCastle**:MailKit 5 改依賴 `MimeKit.Core`,不含這些功能,請自行加入 `MimeKit.Cryptography`(或 `MimeKit`)。
+
+兩種情況都不符合的話,不需要任何其他調整。
+
 ---
 
 # 升級指南 — 1.0.x → 1.1.0

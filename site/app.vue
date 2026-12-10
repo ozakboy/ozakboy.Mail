@@ -26,7 +26,7 @@ const jsonLd = {
     price: '0',
     priceCurrency: 'USD',
   },
-  softwareVersion: '1.2.0',
+  softwareVersion: '1.3.0',
 }
 
 useHead({

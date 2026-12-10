@@ -1,6 +1,6 @@
 ---
 title: API Reference
-description: Complete public API of Ozakboy.Mail 1.2.0 — IMail, IMailAsync, Mail, MailInfo, AttachmentsInfo, VSmtpMailConfig.
+description: Complete public API of Ozakboy.Mail 1.3.0 — IMail, IMailAsync, Mail, MailInfo, AttachmentsInfo, VSmtpMailConfig.
 ---
 
 # API Reference

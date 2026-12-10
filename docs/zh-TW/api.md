@@ -1,6 +1,6 @@
 ---
 title: API 文件
-description: Ozakboy.Mail 1.2.0 完整公開 API——IMail、IMailAsync、Mail、MailInfo、AttachmentsInfo、VSmtpMailConfig。
+description: Ozakboy.Mail 1.3.0 完整公開 API——IMail、IMailAsync、Mail、MailInfo、AttachmentsInfo、VSmtpMailConfig。
 ---
 
 # API 文件

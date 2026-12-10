@@ -8,7 +8,7 @@ description: 安裝 Ozakboy.Mail 1.1.0,加一個設定區段,寄出第一封信(
 ## 安裝
 
 ```bash
-dotnet add package Ozakboy.Mail --version 1.2.0
+dotnet add package Ozakboy.Mail --version 1.3.0
 ```
 
 支援的目標框架:`netstandard2.0`、`netstandard2.1`、`net8.0`、`net9.0`、`net10.0`。

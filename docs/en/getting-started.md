@@ -8,7 +8,7 @@ description: Install Ozakboy.Mail 1.1.0, add one configuration section and send 
 ## Install
 
 ```bash
-dotnet add package Ozakboy.Mail --version 1.2.0
+dotnet add package Ozakboy.Mail --version 1.3.0
 ```
 
 Supported target frameworks: `netstandard2.0`, `netstandard2.1`, `net8.0`, `net9.0`, `net10.0`.

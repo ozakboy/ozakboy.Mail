@@ -10,6 +10,27 @@ Version numbers follow [Semantic Versioning](https://semver.org/).
 
 ---
 
+## [1.3.0] - 2026-12-10
+
+> Security update. The MailKit dependency moves from 4.17.0 to 5.1.0. **The Ozakboy.Mail public API does not change.** The version is a minor bump because the dependency tree changes for your project. Read the upgrade notes below.
+
+### Fixed
+
+- **Removed a vulnerable package from the dependency tree.** In 1.2.0, MailKit 4.17.0 → MimeKit brought in `System.Security.Cryptography.Pkcs` 8.0.1 / 10.0.0. Those versions are affected by CVE-2026-84008 ([GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx), high, denial of service) and CVE-2026-70162 ([GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7), moderate, denial of service). MailKit 5.1.0 depends on `MimeKit.Core`, which does not use `System.Security.Cryptography.Pkcs` or BouncyCastle.
+
+### Technical
+
+- `Microsoft.SourceLink.GitHub` 10.0.300 → 10.0.303. This fixes CVE-2026-62900 ([GHSA-23fw-v26w-5fgq](https://github.com/advisories/GHSA-23fw-v26w-5fgq)) in `Microsoft.Build.Tasks.Git`. This package runs at build time only and is not part of the NuGet package.
+- Sample project `Ozakboy.Mail.TEST`: `Microsoft.Extensions.Configuration.Json` 8.0.0 → 8.0.1. This replaces the vulnerable `System.Text.Json` 8.0.0. The sample project is not published.
+
+### Upgrade notes
+
+- **Your project references MailKit 4.x directly:** upgrade that reference to 5.1.0 or later. If you do not, restore fails with NU1605 (package downgrade).
+- **Your project uses S/MIME, OpenPGP, DKIM or BouncyCastle through the MimeKit package that Ozakboy.Mail brought in:** MailKit 5 no longer brings in those features. Add the `MimeKit.Cryptography` package (or `MimeKit`) to your project.
+- Sending behaviour does not change. If the server rejects a recipient, `SendMail` / `SendMailAsync` still throws the same `InvalidOperationException`.
+
+---
+
 ## [1.2.0] - 2026-08-28
 
 > The sender address and the login account can now be separate. **No breaking changes**: with `SenderAddress` left empty, behaviour is identical to 1.1.0.
